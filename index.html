@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Note For You</title>
+    <style>
+        /* Import cute fonts from Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;700&display=swap');
+
+        /* Define a soft color palette */
+        :root {
+            --bg-color: #FFF0F5; /* Lavender Blush */
+            --card-color: #FFFFFF;
+            --text-color: #5C3C48; /* A soft, dark pink */
+            --accent-color: #FFB6C1; /* Light Pink */
+            --hover-color: #FFAEC9; /* A slightly deeper pink for hover */
+            --button-text-color: #FFFFFF;
+            --bear-color: #D2B48C;
+            --star-color: #FFD700;
+            --cloud-color: #E6E6FA;
+        }
+
+        /* Cute bear animation - Mobile optimized */
+        .bear {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            width: 50px;
+            height: 50px;
+            z-index: 5;
+            animation: bounce 2s ease-in-out infinite;
+            opacity: 0.1;
+            filter: sepia(1) hue-rotate(300deg) saturate(0.2);
+        }
+
+        .bear::before {
+            content: '🧸';
+            font-size: 50px;
+            display: block;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Floating stars - Subtle */
+        .star {
+            position: absolute;
+            font-size: 20px;
+            color: var(--star-color);
+            animation: twinkle 3s ease-in-out infinite;
+            z-index: 4;
+            opacity: 0.15;
+            filter: sepia(1) hue-rotate(330deg) saturate(1.5) brightness(1.3);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Floating clouds - Subtle */
+        .cloud {
+            position: absolute;
+            font-size: 30px;
+            color: var(--cloud-color);
+            animation: float 6s ease-in-out infinite;
+            z-index: 3;
+            opacity: 0.15;
+            filter: sepia(1) hue-rotate(330deg) saturate(1.5) brightness(1.3);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            33% { transform: translateX(20px) translateY(-10px); }
+            66% { transform: translateX(-10px) translateY(-5px); }
+        }
+
+        /* Cute bunny - Mobile optimized */
+        .bunny {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            font-size: clamp(25px, 6vw, 40px);
+            animation: wiggle 4s ease-in-out infinite;
+            z-index: 5;
+            opacity: 0.2;
+            filter: sepia(1) hue-rotate(330deg) saturate(2) brightness(1.5);
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        /* Basic body styling - Fixed for mobile */
+        body {
+            background-color: var(--bg-color) !important;
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* Container for the background animation */
+        #bg-animation-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -100px; /* Start off-screen */
+            font-size: 2rem;
+            color: var(--light-pink-heart);
+            opacity: 0.2;
+            animation: floatUp linear infinite;
+            filter: sepia(1) hue-rotate(330deg) saturate(2) brightness(1.5);
+        }
+
+        /* Keyframe animation for floating hearts */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-120vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+
+        /* The main content card - Mobile optimized */
+        .card {
+            background-color: var(--card-color);
+            padding: 25px 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 90%;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            min-height: auto;
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 1;
+            overflow: hidden;
+            margin: 10px;
+        }
+
+        /* Page container */
+        .page {
+            display: none; /* Hide all pages by default */
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        .page.active {
+            display: flex; /* Show the active page */
+        }
+
+        /* Heading style - Mobile responsive */
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: var(--accent-color);
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        /* Paragraph text styling - Mobile responsive */
+        p {
+            color: var(--text-color);
+            line-height: 1.5;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        /* Styling for the list of reasons - Mobile optimized */
+        .reasons-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+            text-align: left;
+            width: 100%;
+        }
+
+        .reasons-list li {
+            color: var(--text-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            line-height: 1.4;
+        }
+
+        .reasons-list li::before {
+            content: '♡';
+            color: var(--accent-color);
+            font-size: 1rem;
+            margin-right: 8px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        /* General button styling - Mobile optimized */
+        .btn {
+            color: var(--button-text-color);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-top: 15px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            min-width: 100px;
+        }
+
+        .btn-yes {
+            background-color: var(--accent-color);
+            position: absolute;
+            transition: top 0.2s ease-out, left 0.2s ease-out, opacity 0.3s ease;
+            z-index: 10; /* Make sure button is on top of everything */
+        }
+        .btn-next {
+             background-color: var(--accent-color);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-next:hover {
+            background-color: var(--hover-color);
+        }
+        
+        /* Cute flowers - Subtle */
+        .flower {
+            position: absolute;
+            font-size: 25px;
+            animation: sway 4s ease-in-out infinite;
+            z-index: 4;
+            opacity: 0.15;
+            filter: sepia(1) hue-rotate(330deg) saturate(1.5) brightness(1.3);
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* Butterflies - Subtle */
+        .butterfly {
+            position: absolute;
+            font-size: 20px;
+            animation: fly 8s ease-in-out infinite;
+            z-index: 4;
+            opacity: 0.08;
+            filter: sepia(1) hue-rotate(300deg) saturate(0.1);
+        }
+
+        @keyframes fly {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, -20px) rotate(10deg); }
+            50% { transform: translate(-20px, -40px) rotate(-5deg); }
+            75% { transform: translate(-30px, 10px) rotate(15deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* Sparkle effect - Subtle */
+        .sparkle {
+            position: absolute;
+            font-size: 15px;
+            animation: sparkle 2s ease-in-out infinite;
+            z-index: 3;
+            opacity: 0.05;
+            filter: sepia(1) hue-rotate(300deg) saturate(0.1);
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Mobile-specific media queries */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .card {
+                max-width: 95%;
+                padding: 20px 15px;
+                margin: 5px;
+                min-height: 300px;
+            }
+            
+            h1 {
+                font-size: clamp(1.5rem, 8vw, 2.2rem);
+                margin-bottom: 10px;
+            }
+            
+            p {
+                font-size: clamp(0.8rem, 4vw, 1rem);
+                line-height: 1.4;
+                margin-bottom: 10px;
+            }
+            
+            .reasons-list {
+                margin: 10px 0;
+            }
+            
+            .reasons-list li {
+                font-size: clamp(0.75rem, 3.5vw, 0.9rem);
+                margin-bottom: 6px;
+            }
+            
+            .btn {
+                padding: 10px 25px;
+                font-size: clamp(0.85rem, 4vw, 1rem);
+                margin-top: 12px;
+            }
+            
+            .bear, .bunny {
+                font-size: clamp(20px, 8vw, 35px);
+            }
+            
+            .flower {
+                font-size: clamp(18px, 6vw, 22px);
+            }
+            
+            .butterfly {
+                font-size: clamp(15px, 5vw, 18px);
+            }
+            
+            .cloud {
+                font-size: clamp(20px, 7vw, 25px);
+            }
+            
+            .star {
+                font-size: clamp(15px, 4vw, 18px);
+            }
+            
+            .sparkle {
+                font-size: clamp(12px, 3.5vw, 14px);
+            }
+        }
+        
+        /* Ensure proper display on very small screens */
+        @media (max-width: 320px) {
+            .card {
+                padding: 15px 10px;
+                min-height: 280px;
+            }
+            
+            h1 {
+                font-size: 1.4rem;
+            }
+            
+            p, .reasons-list li {
+                font-size: 0.75rem;
+            }
+        }
+        
+        /* Prevent zoom on mobile devices */
+        @media screen and (-webkit-min-device-pixel-ratio: 0) {
+            select:focus,
+            textarea:focus,
+            input:focus {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-animation-container"></div>
+
+    <!-- Cute animated elements -->
+    <div class="bear"></div>
+    <div class="bunny">🐰</div>
+    
+    <div class="card" id="card">
+        <!-- Page 1: Intro -->
+        <div class="page active" id="page1">
+            <h1>For my babe Nupurr</h1>
+            <p>this took a lot of time so u better see it through</p>
+            <button class="btn btn-next" id="next-btn-1">ok</button>
+        </div>
+
+        <!-- Page 2: Compliments & Question -->
+        <div class="page" id="page2">
+            <p>Just a little reminder of why you're so amazing. I was thinking about last night and wanted to list a few reasons you always make me smile (you do)</p>
+            <ul class="reasons-list">
+                <li>You have the cutest laugh ever.</li>
+                <li>your text always makes me smile</li>
+                <li>you might have commitment issues nice me too</li>
+            </ul>
+            <p>Sooo... do you like me? 👉👈</p>
+            <button class="btn btn-yes" id="yes-btn">Yes</button>
+        </div>
+
+        <!-- Page 3: Ghosting -->
+        <div class="page" id="page3">
+            <h1>Oh, so u like me...</h1>
+            <p id="final-message">now i m gonna ghost u for 2 days byee</p>
+        </div>
+    </div>
+
+    <script>
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+        const page3 = document.getElementById('page3');
+
+        const nextBtn1 = document.getElementById('next-btn-1');
+        const yesBtn = document.getElementById('yes-btn');
+        const card = document.getElementById('card');
+        const bgContainer = document.getElementById('bg-animation-container');
+
+        let moveCounter = 0;
+        const maxMoves = 4; // It will move 4 times, the 5th click triggers the end.
+
+        // Function to switch between pages
+        function showPage(pageToShow) {
+            page1.classList.remove('active');
+            page2.classList.remove('active');
+            page3.classList.remove('active');
+            pageToShow.classList.add('active');
+        }
+
+        // Event listener for the first "ok" button
+        nextBtn1.addEventListener('click', () => {
+            showPage(page2);
+            // Center the button initially when page 2 loads
+            yesBtn.style.top = '85%'; 
+            yesBtn.style.left = '50%';
+            yesBtn.style.transform = 'translateX(-50%)';
+        });
+
+        // Event listener for the tricky "Yes" button
+        yesBtn.addEventListener('click', () => {
+            moveCounter++;
+
+            if (moveCounter > maxMoves) {
+                // After enough clicks, make the button invisible and show the final page
+                yesBtn.style.opacity = '0';
+                setTimeout(() => {
+                    showPage(page3);
+                    // Clean up by removing the button from the page
+                    if (yesBtn.parentNode) {
+                        yesBtn.parentNode.removeChild(yesBtn);
+                    }
+                }, 300); // Wait for fade out
+                return;
+            }
+            
+            // ===== MOVEMENT LOGIC UPDATED HERE =====
+
+            // Keep the button inside the card and make it position: absolute within the card
+            yesBtn.style.position = 'absolute';
+            
+            // Get card dimensions for calculation
+            const cardRect = card.getBoundingClientRect();
+            const btnRect = yesBtn.getBoundingClientRect();
+            
+            // Calculate random positions within the card boundaries
+            // Account for button size and card padding
+            const cardPadding = 30; // Match the card padding
+            const maxTop = cardRect.height - btnRect.height - cardPadding * 2;
+            const maxLeft = cardRect.width - btnRect.width - cardPadding * 2;
+            
+            const newTop = cardPadding + Math.random() * maxTop;
+            const newLeft = cardPadding + Math.random() * maxLeft;
+
+            // Update the button's position to the new random coordinates within the card
+            yesBtn.style.top = `${newTop}px`;
+            yesBtn.style.left = `${newLeft}px`;
+            yesBtn.style.transform = 'none'; // Reset transform to use absolute positioning
+        });
+
+        // Function to create animated hearts in the background
+        function createHearts() {
+            const heartEmojis = ['❤️', '💕', '💖', '💗', '💝', '💞', '💓', '💘'];
+            const colors = ['#ff69b4', '#ff1493', '#ff69b4', '#ffb6c1', '#ffc0cb'];
+            
+            for (let i = 0; i < 25; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                    
+                    // Random position outside the card
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.top = Math.random() * 100 + '%';
+                    
+                    // Random size between 15-25px
+                    const size = Math.random() * 10 + 15;
+                    heart.style.fontSize = size + 'px';
+                    
+                    // Random duration between 3-6 seconds
+                    const duration = Math.random() * 3 + 3;
+                    heart.style.animationDuration = duration + 's';
+                    
+                    // Random delay
+                    heart.style.animationDelay = Math.random() * 2 + 's';
+                    
+                    // Light pink color with low opacity
+                    heart.style.opacity = '0.15';
+                    heart.style.filter = 'sepia(1) hue-rotate(300deg) saturate(0.3)';
+                    
+                    document.body.appendChild(heart);
+                }, i * 200);
+            }
+        }
+
+        // Function to create cute animated elements
+        function createCuteElements() {
+            // Create flowers
+            const flowerCount = 6;
+            const flowers = ['🌸', '🌺', '🌻', '🌷', '🌹', '💐'];
+            for (let i = 0; i < flowerCount; i++) {
+                setTimeout(() => {
+                    const flower = document.createElement('div');
+                    flower.className = 'flower';
+                    flower.textContent = flowers[i % flowers.length];
+                    flower.style.left = Math.random() * 100 + '%';
+                    flower.style.top = Math.random() * 100 + '%';
+                    flower.style.animationDelay = Math.random() * 4 + 's';
+                    document.body.appendChild(flower);
+                }, i * 700);
+            }
+
+            // Create butterflies
+            const butterflyCount = 4;
+            const butterflies = ['🦋', '🦋', '🦋', '🦋'];
+            for (let i = 0; i < butterflyCount; i++) {
+                setTimeout(() => {
+                    const butterfly = document.createElement('div');
+                    butterfly.className = 'butterfly';
+                    butterfly.textContent = butterflies[i];
+                    butterfly.style.left = Math.random() * 100 + '%';
+                    butterfly.style.top = Math.random() * 100 + '%';
+                    butterfly.style.animationDelay = Math.random() * 8 + 's';
+                    document.body.appendChild(butterfly);
+                }, i * 1200);
+            }
+
+            // Create sparkles
+            const sparkleCount = 10;
+            const sparkles = ['✨', '⭐', '💫', '🌟'];
+            for (let i = 0; i < sparkleCount; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.textContent = sparkles[i % sparkles.length];
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    sparkle.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(sparkle);
+                }, i * 300);
+            }
+
+            // Create stars
+            const starCount = 8;
+            const stars = ['⭐', '🌟', '✨', '💫'];
+            for (let i = 0; i < starCount; i++) {
+                setTimeout(() => {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.textContent = stars[i % stars.length];
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.animationDelay = Math.random() * 3 + 's';
+                    document.body.appendChild(star);
+                }, i * 500);
+            }
+
+            // Create clouds
+            const cloudCount = 5;
+            const clouds = ['☁️', '⛅', '🌤️'];
+            for (let i = 0; i < cloudCount; i++) {
+                setTimeout(() => {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    cloud.textContent = clouds[i % clouds.length];
+                    cloud.style.left = Math.random() * 100 + '%';
+                    cloud.style.top = Math.random() * 100 + '%';
+                    cloud.style.animationDelay = Math.random() * 6 + 's';
+                    document.body.appendChild(cloud);
+                }, i * 1000);
+            }
+        }
+
+        // Start the background animation
+        createHearts();
+        createCuteElements();
+    </script>
+
+</body>
+</html>
